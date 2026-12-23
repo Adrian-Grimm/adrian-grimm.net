@@ -1,0 +1,30 @@
+---
+interface Props {
+  /** Set when the footer sits on the slate background. */
+  onField?: boolean;
+}
+
+const { onField = false } = Astro.props;
+const pages = [
+  { label: 'Impressum', href: '/impressum/' },
+  { label: 'Privacy', href: '/privacy/' },
+];
+---
+
+<footer>
+  <ul class:list={['-mx-2 flex gap-2 text-sm', onField ? 'text-slate-soft' : 'text-muted']}>
+    {
+      pages.map(({ label, href }) => (
+        <li>
+          <a
+            class="inline-block p-2 underline-offset-4 hover:underline"
+            href={href}
+            aria-current={Astro.url.pathname === href ? 'page' : undefined}
+          >
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</footer>

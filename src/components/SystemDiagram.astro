@@ -1,0 +1,122 @@
+---
+/**
+ * Decorative homepage background: a system diagram whose connections carry
+ * small signals. Pure SVG and CSS. Coordinates are on a 1440 x 900 canvas that
+ * is scaled to cover the screen; phones see roughly x = 510 to 930.
+ */
+type Point = [x: number, y: number];
+
+const boxes: [x: number, y: number, width: number, height: number][] = [
+  [80, 120, 160, 80],
+  [320, 240, 120, 80],
+  [80, 400, 160, 80],
+  [160, 680, 160, 80],
+  [640, 40, 160, 64],
+  [640, 730, 160, 64],
+  [1000, 120, 160, 80],
+  [1200, 280, 160, 80],
+  [1040, 480, 160, 80],
+  [1240, 680, 160, 80],
+];
+
+/** `signal` is the travel time and start delay in seconds. */
+const connections: { points: Point[]; signal?: [duration: number, delay: number] }[] = [
+  { points: [[160, 120], [160, 72], [640, 72]], signal: [9, 0] },
+  { points: [[240, 160], [380, 160], [380, 240]] },
+  { points: [[240, 440], [380, 440], [380, 320]], signal: [8, 3] },
+  { points: [[160, 480], [160, 580], [240, 580], [240, 680]] },
+  { points: [[320, 720], [480, 720], [480, 762], [640, 762]], signal: [9, 5] },
+  { points: [[440, 280], [600, 280], [600, 520], [1040, 520]], signal: [11, 1.5] },
+  { points: [[720, 104], [720, 730]], signal: [10, 6] },
+  { points: [[800, 72], [1080, 72], [1080, 120]] },
+  { points: [[1160, 160], [1280, 160], [1280, 280]], signal: [8, 4] },
+  { points: [[1280, 360], [1280, 520], [1200, 520]] },
+  { points: [[1120, 560], [1120, 620], [1320, 620], [1320, 680]], signal: [9, 2] },
+  { points: [[800, 762], [1000, 762], [1000, 720], [1240, 720]] },
+];
+
+const RADIUS = 14;
+
+/** Joins the points with straight lines and rounds each corner. */
+function toPath(points: Point[]) {
+  const toward = ([x, y]: Point, [tx, ty]: Point): Point => [
+    x + Math.sign(tx - x) * RADIUS,
+    y + Math.sign(ty - y) * RADIUS,
+  ];
+  return points
+    .map((point, i) => {
+      if (i === 0) return `M${point}`;
+      if (i === points.length - 1) return `L${point}`;
+      return `L${toward(point, points[i - 1])}Q${point} ${toward(point, points[i + 1])}`;
+    })
+    .join('');
+}
+
+const paths = connections.map(({ points, signal }) => ({ d: toPath(points), signal }));
+---
+
+<svg
+  class="pointer-events-none absolute inset-0 size-full"
+  viewBox="0 0 1440 900"
+  preserveAspectRatio="xMidYMid slice"
+  fill="none"
+  aria-hidden="true"
+>
+  <g class="lines">
+    {paths.map(({ d }) => <path d={d} />)}
+    {boxes.map(([x, y, width, height]) => <rect x={x} y={y} width={width} height={height} rx="12" />)}
+  </g>
+  {
+    paths.map(
+      ({ d, signal }) =>
+        signal && (
+          <path
+            class="signal"
+            d={d}
+            pathLength="100"
+            style={`animation-duration:${signal[0]}s;animation-delay:${signal[1]}s`}
+          />
+        ),
+    )
+  }
+</svg>
+
+<style>
+  .lines {
+    stroke: rgb(190 215 235 / 0.26);
+    stroke-width: 1.5;
+  }
+  rect {
+    fill: rgb(190 215 235 / 0.06);
+  }
+  .signal {
+    stroke: #cfe6fa;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 5 200;
+    stroke-dashoffset: 6;
+    opacity: 0;
+    animation: travel linear infinite;
+  }
+  /* Travels for the first 60 %, then rests until the next round */
+  @keyframes travel {
+    0% {
+      stroke-dashoffset: 5;
+      opacity: 0;
+    }
+    8%,
+    52% {
+      opacity: 0.9;
+    }
+    60%,
+    100% {
+      stroke-dashoffset: -96;
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .signal {
+      animation: none;
+    }
+  }
+</style>

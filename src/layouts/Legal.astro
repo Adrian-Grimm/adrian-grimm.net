@@ -1,0 +1,32 @@
+---
+import Base from './Base.astro';
+import Footer from '../components/Footer.astro';
+import { profile } from '../data/profile';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex } = Astro.props;
+---
+
+<Base title={`${title} | ${profile.name}`} description={description} noindex={noindex}>
+  <div class="flex min-h-svh flex-col">
+    <header class="bg-slate-field text-white">
+      <div class="mx-auto max-w-2xl px-6 py-5">
+        <a class="-mx-2 inline-block p-2 text-lg font-bold underline-offset-4 hover:underline" href="/">
+          {profile.name}
+        </a>
+      </div>
+    </header>
+    <main class="legal mx-auto w-full max-w-2xl flex-1 px-6 py-12 text-lg leading-relaxed">
+      <h1 class="text-4xl font-bold tracking-tight">{title}</h1>
+      <slot />
+    </main>
+    <div class="mx-auto w-full max-w-2xl px-6 pb-8">
+      <Footer />
+    </div>
+  </div>
+</Base>
