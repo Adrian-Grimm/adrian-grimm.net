@@ -14,7 +14,7 @@ const person = {
   jobTitle: profile.jobTitle,
   url: Astro.site,
   email: `mailto:${profile.email}`,
-  sameAs: links.map((link) => link.href),
+  sameAs: links.map((link) => link.href).filter((href) => href.startsWith('https:')),
 };
 ---
 
@@ -23,7 +23,7 @@ const person = {
   <div class="backdrop relative flex min-h-svh flex-col overflow-hidden text-white">
     <SystemDiagram />
     <main class="relative flex flex-1 items-center justify-center px-4 py-10">
-      <div class="glass flex w-full max-w-md flex-col items-center rounded-3xl px-6 py-10 text-center sm:px-10">
+      <div class="glass flex w-full max-w-md flex-col items-center rounded-[1.75rem] px-6 py-10 text-center sm:px-10">
         <Image
           src={portrait}
           alt={`Portrait of ${profile.name}`}
@@ -39,21 +39,26 @@ const person = {
           {profile.roles.map((role) => <span class="block text-balance">{role}</span>)}
         </p>
         <p class="mt-4 leading-relaxed text-balance text-slate-soft">{profile.intro}</p>
-        <nav aria-label="Profiles and sites" class="mt-6">
-          <ul class="flex flex-wrap justify-center sm:gap-1">
+        <nav aria-label="Contact, profiles and sites" class="-mx-3 mt-6 self-stretch sm:mx-0">
+          <ul class="grid grid-cols-7">
             {
               links.map(({ label, icon, href }) => (
                 <li>
                   <a
-                    class="block rounded-lg p-2.5 text-slate-soft transition-colors hover:bg-white/10 hover:text-white"
+                    class="group relative flex justify-center rounded-lg py-2.5 text-slate-soft transition-colors hover:bg-white/10 hover:text-white"
                     href={href}
                     rel="me"
                     aria-label={label}
-                    title={label}
                   >
                     <svg class="size-6" viewBox={icons[icon].viewBox} fill="currentColor" aria-hidden="true">
                       <path fill-rule="evenodd" d={icons[icon].path} />
                     </svg>
+                    <span
+                      class="pointer-events-none absolute top-full mt-1 rounded-md bg-white px-2 py-1 text-sm leading-none font-medium whitespace-nowrap text-slate-field opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                      aria-hidden="true"
+                    >
+                      {label}
+                    </span>
                   </a>
                 </li>
               ))
